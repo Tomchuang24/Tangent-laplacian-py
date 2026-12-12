@@ -1,4 +1,6 @@
 """All numerical settings, shared by construction and operator-cache keys."""
+from __future__ import annotations
+
 from dataclasses import dataclass, replace
 from numbers import Integral
 

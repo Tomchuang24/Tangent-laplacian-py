@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+requires = ["scikit-build-core==0.10.7", "pybind11==2.13.6"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -7,9 +7,9 @@ name = "tangent-laplacian"
 version = "0.2.0"
 description = "Tufted surface Laplacians from tangent-lifted neighborhoods, with DiffusionNet operators"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.8"
 license = {file = "LICENSE"}
-dependencies = ["numpy>=1.23", "scipy>=1.9"]
+dependencies = ["numpy>=1.20.2", "scipy>=1.6.3"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",
@@ -17,7 +17,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-torch = ["torch>=2.0"]
+torch = ["torch>=1.8.1"]
 viz = ["polyscope>=2.3", "plyfile>=1.0"]
 reference = ["robust-laplacian>=1.0,<2"]
 test = ["pytest>=7", "robust-laplacian>=1.0,<2"]
@@ -45,4 +45,4 @@ markers = ["integration: requires an installed upstream DiffusionNet",
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py38"

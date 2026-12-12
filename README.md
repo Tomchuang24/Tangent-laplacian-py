@@ -94,7 +94,7 @@ cocircular/degenerate cases are not promised.
 
 ## Build and install on a cloud server
 
-Requires Python 3.10+, a C++17 compiler, and CMake 3.20+. Eigen, Geometry Central
+Requires Python 3.8+, a C++17 compiler, and CMake 3.20+. Eigen, Geometry Central
 and its small header dependencies are vendored. There are no sibling-repository
 imports, absolute machine paths, or CMake network downloads. Pip installs the
 Python build tools scikit-build-core and pybind11.
@@ -137,6 +137,33 @@ The Dockerfile builds on Python 3.11:
 docker build -t tangent-laplacian .
 docker run --rm tangent-laplacian
 ```
+
+### Legacy Python 3.8 DiffusionNet environment
+
+Package requirements permit the existing NumPy 1.20.2, SciPy 1.6.3, and PyTorch
+1.8.1 versions. Build tools are pinned to scikit-build-core 0.10.7 and pybind11
+2.13.6, which support Python 3.8. Configuration annotations are deferred for 3.8.
+No C++ algorithms or operator defaults change.
+
+Inside the activated legacy environment, build from source without changing
+runtime dependencies:
+
+```bash
+CMAKE_BUILD_PARALLEL_LEVEL=2 python -m pip install --no-deps .
+python -c "import tangent_laplacian as tl; print(tl.available_backends())"
+```
+
+The compiler must support C++17 and link against a compatible C++ runtime for
+the target Conda environment. Rebuild for Linux/Python 3.8; do not reuse a Windows
+Python 3.10 extension. The native backend does not use the environment's pip
+robust-laplacian 0.2.4 installation. Avoid `[torch]`, `[viz]`, `[reference]`, or
+`[test]` extras when preserving the exact existing environment; the reference
+and visualization extras retain their newer optional dependency requirements.
+
+The new viewer was tested against Polyscope 2.6.1 APIs, not legacy Polyscope
+0.1.6. Use `--no-gui` for numerical work until viewer compatibility is checked.
+Compatibility edits do not constitute a verified build or model test on the
+exact Python 3.8.8 / PyTorch 1.8.1 Linux environment.
 
 ## Python API and mathematical contract
 
