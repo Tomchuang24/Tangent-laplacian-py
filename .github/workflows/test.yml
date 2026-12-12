@@ -1,0 +1,48 @@
+name: Numerical and DiffusionNet compatibility tests
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  core:
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[test]" build
+      - run: python -c "import tangent_laplacian as tl; assert tl.available_backends()['native_available']"
+      - run: python -m pytest -q
+      - run: python examples/diffuse_crossing_planes.py
+      - run: python -m build
+  diffusionnet:
+    runs-on: ubuntu-latest
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: nmwsharp/diffusion-net
+          path: upstream-diffusion-net
+      - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install ".[test]" potpourri3d scikit-learn
+      - run: python -c "import tangent_laplacian as tl; assert tl.available_backends()['native_available']"
+      - name: Test actual upstream forward and backward passes
+        env:
+          PYTHONPATH: upstream-diffusion-net/src
+        run: python -m pytest -q tests/test_diffusionnet.py
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build-cpp -DTL_BUILD_PYTHON=OFF -DTL_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-cpp --parallel 2
+      - run: ctest --test-dir build-cpp --output-on-failure

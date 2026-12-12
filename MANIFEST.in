@@ -1,0 +1,9 @@
+include LICENSE README.md
+recursive-include examples *.py
+recursive-include tests *.py
+recursive-include .github *.yml
+include Dockerfile
+include .dockerignore
+include CMakeLists.txt
+recursive-include cpp *.h *.cpp
+recursive-include vendor *

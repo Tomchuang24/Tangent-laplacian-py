@@ -1,0 +1,48 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "tangent-laplacian"
+version = "0.2.0"
+description = "Tufted surface Laplacians from tangent-lifted neighborhoods, with DiffusionNet operators"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.23", "scipy>=1.9"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.optional-dependencies]
+torch = ["torch>=2.0"]
+viz = ["polyscope>=2.3", "plyfile>=1.0"]
+reference = ["robust-laplacian>=1.0,<2"]
+test = ["pytest>=7", "robust-laplacian>=1.0,<2"]
+dev = ["pytest>=7", "build>=1", "ruff>=0.9", "robust-laplacian>=1.0,<2"]
+
+[project.scripts]
+tangent-laplacian = "tangent_laplacian.cli:main"
+
+[tool.scikit-build]
+wheel.packages = ["src/tangent_laplacian"]
+cmake.build-type = "Release"
+sdist.include = ["cpp/**", "vendor/**", "src/**", "tests/**", "examples/**",
+                 "CMakeLists.txt", "README.md", "LICENSE", "Dockerfile", ".dockerignore",
+                 ".github/workflows/**"]
+sdist.exclude = [".venv/**", "build/**", "dist/**", "**/.git", "**/.git/**", "**/__pycache__/**",
+                 "**/*.pyd", "**/*.so", "**/*.egg-info/**"]
+
+[tool.scikit-build.cmake.define]
+TL_OPENMP = "ON"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires an installed upstream DiffusionNet",
+           "native: requires the compiled C++ extension"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
