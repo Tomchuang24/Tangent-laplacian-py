@@ -2,7 +2,8 @@
 
 A C++17 numerical library with Python bindings for tufted spatial Laplacians
 constructed from tangent-lifted neighborhoods. Accepts meshes and point clouds;
-includes DiffusionNet's seven-operator Python adapter.
+includes the seven-operator Python adapter for
+[DiffusionNet](https://arxiv.org/abs/2012.00888).
 
 ## Visual teaser: point-cloud segmentation
 
@@ -30,6 +31,41 @@ the reported overall point accuracies are:
 | Gaussian noise, σ = 0.02 | 49.29% | **52.27%** | +2.98 percentage points |
 
 Here σ is the Gaussian standard deviation in normalized point coordinates.
+
+## Metric-space construction and related work
+
+The learning backbone is
+[DiffusionNet: Discretization Agnostic Learning on Surfaces](https://arxiv.org/abs/2012.00888)
+by Sharp, Attaiki, Crane, and Ovsjanikov (2022). TangentNet uses its diffusion
+architecture with the tangent-aware operator construction in this package.
+
+The tangent representation follows Petrov, Nabizadeh, Dodik, and Solomon's
+[Tangent Blow-Ups for Processing Non-Manifold Geometry](https://doi.org/10.1111/cgf.70527)
+(*Computer Graphics Forum*, 2026), which defines neighborhoods and differential
+operators on a metric space of positions and tangent planes. For surfaces in
+3D, a lifted sample lies in the product space
+
+$$
+\widetilde{x}_i=(x_i,T_i)\in\mathbb{R}^3\times\mathrm{Gr}(2,3),
+\qquad P_i=I-n_i n_i^\top,
+$$
+
+where $n_i$ is a unit normal and $P_i$ projects onto the tangent plane $T_i$.
+For $\alpha>0$, the chordal product metric is
+
+$$
+d_\alpha(\widetilde{x}_i,\widetilde{x}_j)^2
+=\lVert x_i-x_j\rVert^2+\frac{\alpha}{2}\lVert P_i-P_j\rVert_F^2
+=\lVert x_i-x_j\rVert^2+\alpha\left(1-(n_i^\top n_j)^2\right).
+$$
+
+The metric is invariant to normal sign. Our compressed 8D coordinates reproduce
+it exactly, so an ordinary Euclidean kNN backend can query the lifted samples.
+In this package, the lifted metric **selects neighbors**; projection and triangle
+lengths stay spatial. We then use Sharp and Crane's
+[tufted Laplacian](https://www.cs.cmu.edu/~kmcrane/Projects/NonmanifoldLaplace/)
+for diffusion. This combines the tangent metric with a spatial tufted
+discretization; it does not reproduce the CGF paper's lifted kernel Laplacian.
 
 ## Architecture and backend selection
 
@@ -337,5 +373,20 @@ explicit handling. The crossing example uses known normals and explicit alpha.
 
 Own code is MIT licensed. `vendor/README.md` records source revisions. Original
 dependency licenses/notices are retained and installed with binary wheels.
-Tufted method: Sharp and Crane, *A Laplacian for Nonmanifold Triangle Meshes*,
-SGP 2020: <https://www.cs.cmu.edu/~kmcrane/Projects/NonmanifoldLaplace/>.
+
+## References
+
+1. **DiffusionNet / learning backbone.** Nicholas Sharp, Souhaib Attaiki, Keenan
+   Crane, and Maks Ovsjanikov. *DiffusionNet: Discretization Agnostic Learning on
+   Surfaces*. ACM Transactions on Graphics, 2022.
+   [Paper](https://arxiv.org/abs/2012.00888) ·
+   [Implementation](https://github.com/nmwsharp/diffusion-net).
+2. **Tangent lift / metric-space formulation.** Alice Petrov, Mohammad Sina
+   Nabizadeh, Ana Dodik, and Justin Solomon. *Tangent Blow-Ups for Processing
+   Non-Manifold Geometry*. Computer Graphics Forum, 2026, e70527.
+   [Published paper](https://doi.org/10.1111/cgf.70527) ·
+   [arXiv](https://arxiv.org/abs/2605.18215). See Section 4 for the product metric
+   and its isometric embedding, and Section 6 for lifted differential operators.
+3. **Tufted discretization.** Nicholas Sharp and Keenan Crane. *A Laplacian for
+   Nonmanifold Triangle Meshes*. Computer Graphics Forum (SGP), 2020.
+   [Project and paper](https://www.cs.cmu.edu/~kmcrane/Projects/NonmanifoldLaplace/).
