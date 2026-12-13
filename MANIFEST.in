@@ -7,3 +7,4 @@ include .dockerignore
 include CMakeLists.txt
 recursive-include cpp *.h *.cpp
 recursive-include vendor *
+recursive-include teasor *.png

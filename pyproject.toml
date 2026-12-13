@@ -29,7 +29,7 @@ tangent-laplacian = "tangent_laplacian.cli:main"
 [tool.scikit-build]
 wheel.packages = ["src/tangent_laplacian"]
 cmake.build-type = "Release"
-sdist.include = ["cpp/**", "vendor/**", "src/**", "tests/**", "examples/**",
+sdist.include = ["cpp/**", "vendor/**", "src/**", "tests/**", "examples/**", "teasor/*.png",
                  "CMakeLists.txt", "README.md", "LICENSE", "Dockerfile", ".dockerignore",
                  ".github/workflows/**"]
 sdist.exclude = [".venv/**", "build/**", "dist/**", "**/.git", "**/.git/**", "**/__pycache__/**",

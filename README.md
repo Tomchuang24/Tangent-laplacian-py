@@ -4,6 +4,33 @@ A C++17 numerical library with Python bindings for tufted spatial Laplacians
 constructed from tangent-lifted neighborhoods. Accepts meshes and point clouds;
 includes DiffusionNet's seven-operator Python adapter.
 
+## Visual teaser: point-cloud segmentation
+
+**TangentNet (ours)** uses tangent-lifted neighborhoods and tufted Laplacian
+operators in DiffusionNet. The figures compare it with **DiffusionNet's default
+point-cloud operators** on clean and noisy SHREC inputs.
+
+![SHREC shape 7 segmentation: ground truth, DiffusionNet and TangentNet, each shown from two opposite views under clean input and Gaussian noise. Red points indicate incorrect predictions.](teasor/shape_7_segmentation_errors.png)
+
+**One example: SHREC shape 7.** Each condition contains 8,441 labeled points;
+correct predictions retain their ground-truth class color and errors appear in
+red. At Gaussian noise **σ = 0.01**, TangentNet reduces pointwise error from
+**33.35% to 16.43%**, an improvement of **16.92 percentage points**. Noise-free
+errors are 10.22% versus 6.63%; at σ = 0.02, they are 58.83% versus 49.65%
+(DiffusionNet versus TangentNet).
+
+![Noise generalization on 18 SHREC test shapes and 171,653 points: DiffusionNet versus TangentNet point accuracy on noise-free inputs and Gaussian noise with sigma 0.02.](teasor/noise_generalization_accuracy_clean_vs_0p02.png)
+
+**Test-set generalization.** Across **18 SHREC test shapes and 171,653 points**,
+the reported overall point accuracies are:
+
+| Input condition | DiffusionNet | TangentNet (ours) | Accuracy gain |
+|---|---:|---:|---:|
+| Noise-free | 88.91% | **89.84%** | +0.93 percentage points |
+| Gaussian noise, σ = 0.02 | 49.29% | **52.27%** | +2.98 percentage points |
+
+Here σ is the Gaussian standard deviation in normalized point coordinates.
+
 ## Architecture and backend selection
 
 The default **native** path executes the numerical pipeline in C++:
